@@ -1,7 +1,7 @@
 package com.cbm.classic_business_model_BE.customer.service;
 
-import com.classic.business.customer.entity.Customer;
-import com.classic.business.customer.repository.CustomerRepository;
+import com.cbm.classic_business_model_BE.customer.entity.Customer;
+import com.cbm.classic_business_model_BE.customer.repository.CustomerRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
