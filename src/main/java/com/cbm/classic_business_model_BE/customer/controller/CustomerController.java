@@ -1,7 +1,7 @@
 package com.cbm.classic_business_model_BE.customer.controller;
 
-import com.classic.business.customer.entity.Customer;
-import com.classic.business.customer.service.CustomerService;
+import com.cbm.classic_business_model_BE.customer.entity.Customer;
+import com.cbm.classic_business_model_BE.customer.service.CustomerService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

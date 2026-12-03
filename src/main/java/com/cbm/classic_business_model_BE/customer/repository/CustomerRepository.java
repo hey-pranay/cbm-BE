@@ -1,6 +1,6 @@
 package com.cbm.classic_business_model_BE.customer.repository;
 
-import com.classic.business.customer.entity.Customer;
+import com.cbm.classic_business_model_BE.customer.entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
