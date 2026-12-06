@@ -2,37 +2,23 @@ package com.cbm.classic_business_model_BE.product.dto;
 
 import java.math.BigDecimal;
 
-public class ProductDTO {
+public record ProductDTO(
 
-    private String productCode;
-    private String productName;
-    private String productLine;
-    private BigDecimal buyPrice;
+        String productCode,
 
-    public ProductDTO(String productCode,
-                      String productName,
-                      String productLine,
-                      BigDecimal buyPrice) {
+        String productName,
 
-        this.productCode = productCode;
-        this.productName = productName;
-        this.productLine = productLine;
-        this.buyPrice = buyPrice;
-    }
+        String productLine,
 
-    public String getProductCode() {
-        return productCode;
-    }
+        String productScale,
 
-    public String getProductName() {
-        return productName;
-    }
+        String productVendor,
 
-    public String getProductLine() {
-        return productLine;
-    }
+        String productDescription,
 
-    public BigDecimal getBuyPrice() {
-        return buyPrice;
-    }
+        BigDecimal buyPrice,
+
+        BigDecimal msrp
+
+) {
 }
