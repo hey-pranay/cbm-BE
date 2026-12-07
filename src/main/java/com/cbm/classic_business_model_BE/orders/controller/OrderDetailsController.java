@@ -26,6 +26,15 @@ public class OrderDetailsController {
         return orderDetailsService.getAllOrderDetails(page);
     }
 
+    // GET search all matching order details
+    @GetMapping("/search")
+    public ResponseEntity<List<OrderDetails>> searchOrderDetails(
+            @RequestParam(name = "q", required = false) String query,
+            @RequestParam(name = "orderNumber", required = false) Integer orderNumber,
+            @RequestParam(name = "productCode", required = false) String productCode) {
+        return ResponseEntity.ok(orderDetailsService.searchOrderDetails(query, orderNumber, productCode));
+    }
+
     // GET a specific line item by composite key (orderNumber + productCode)
     @GetMapping("/{orderNumber}/{productCode}")
     public ResponseEntity<OrderDetails> getOrderDetailById(
@@ -64,16 +73,5 @@ public class OrderDetailsController {
         return orderDetailsService.updateOrderDetail(orderNumber, productCode, updatedDetails)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-    }
-
-    // DELETE an order detail
-    @DeleteMapping("/{orderNumber}/{productCode}")
-    public ResponseEntity<Void> deleteOrderDetail(
-            @PathVariable int orderNumber,
-            @PathVariable String productCode) {
-        if (orderDetailsService.deleteOrderDetail(orderNumber, productCode)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
     }
 }
