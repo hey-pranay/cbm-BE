@@ -12,10 +12,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice(
-        basePackages = "com.classic.business.customer.controller")
+        basePackages = "com.cbm.classic_business_model_BE.customer.controller")
 public class CustomerExceptionHandler {
 
-    // Handle customer validation and business logic errors
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleResponseStatusException(
             ResponseStatusException ex) {
@@ -32,7 +32,7 @@ public class CustomerExceptionHandler {
                 .body(response);
     }
 
-    // Handle invalid or missing JSON body
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidJson(
             HttpMessageNotReadableException ex) {
@@ -46,7 +46,7 @@ public class CustomerExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
-    // Handle incorrect parameter types
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex) {
