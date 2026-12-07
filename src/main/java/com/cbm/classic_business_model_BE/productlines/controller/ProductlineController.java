@@ -17,9 +17,25 @@ public class ProductlineController {
         this.productlineService = productlineService;
     }
 
+    // Retrieves all product lines with optional sorting.
     @GetMapping
-    public List<ProductLineDTO> getAllProductlines(){
-        return productlineService.getAllProductlines();
+    public List<ProductLineDTO> getAllProductlines(
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String direction) {
+
+        if (sortBy == null && direction == null) {
+            return productlineService.getAllProductlines();
+        }
+
+        if (sortBy == null) {
+            sortBy = "productLine";
+        }
+
+        if (direction == null) {
+            direction = "asc";
+        }
+
+        return productlineService.getAllProductlinesSorted(sortBy, direction);
     }
 
 

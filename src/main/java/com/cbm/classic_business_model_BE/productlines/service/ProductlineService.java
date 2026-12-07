@@ -3,11 +3,14 @@ package com.cbm.classic_business_model_BE.productlines.service;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
 import com.cbm.classic_business_model_BE.productlines.entity.Productline;
 import com.cbm.classic_business_model_BE.productlines.repository.ProductlineRepository;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+
 @Service
 public class ProductlineService {
 
@@ -85,6 +88,38 @@ public class ProductlineService {
                     "No product lines found matching: " + keyword
             );
         }
+
+        return productlines.stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // Retrieves product lines in the requested sorting order.
+    public List<ProductLineDTO> getAllProductlinesSorted(String sortBy, String direction) {
+
+        // Validate sorting field.
+        if (!sortBy.equals("productLine")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting field: " + sortBy
+            );
+        }
+
+        // Validate sorting direction.
+        if (!direction.equalsIgnoreCase("asc")
+                && !direction.equalsIgnoreCase("desc")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting direction: " + direction
+            );
+        }
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(Direction.DESC, sortBy)
+                : Sort.by(Direction.ASC, sortBy);
+
+        List<Productline> productlines = productlineRepository.findAll(sort);
 
         return productlines.stream()
                 .map(this::convertToDTO)
