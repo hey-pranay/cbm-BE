@@ -46,4 +46,12 @@ public class ProductlineController {
         return productlineService.updateProductline(productLine, dto);
     }
 
+    // Searches product lines using a keyword.
+    @GetMapping("/search")
+    public List<ProductLineDTO> searchProductlines(
+            @RequestParam("keyword") String keyword) {
+
+        return productlineService.searchProductlines(keyword);
+    }
+
 }

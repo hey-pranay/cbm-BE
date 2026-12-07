@@ -73,6 +73,24 @@ public class ProductlineService {
         return convertToDTO(updatedProductline);
     }
 
+    // Searches product lines by name and converts the results into DTOs.
+    public List<ProductLineDTO> searchProductlines(String keyword) {
+
+        List<Productline> productlines =
+                productlineRepository.findByProductLineContainingIgnoreCase(keyword);
+
+        if (productlines.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No product lines found matching: " + keyword
+            );
+        }
+
+        return productlines.stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
     // Converts Productline entity into ProductLineDTO.
     private ProductLineDTO convertToDTO(Productline productline) {
 
