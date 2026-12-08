@@ -1,8 +1,13 @@
 package com.cbm.classic_business_model_BE.productlines.controller;
 
+import com.cbm.classic_business_model_BE.product.dto.ProductDTO;
+import com.cbm.classic_business_model_BE.product.service.ProductService;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
 import com.cbm.classic_business_model_BE.productlines.service.ProductlineService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.web.PagedModel;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,8 +18,14 @@ public class ProductlineController {
 
     private final ProductlineService productlineService;
 
-    public ProductlineController(ProductlineService productlineService) {
+    private final ProductService productService;
+
+    public ProductlineController(
+            ProductlineService productlineService,
+            ProductService productService
+    ) {
         this.productlineService = productlineService;
+        this.productService = productService;
     }
 
     // Retrieves all product lines.
@@ -86,6 +97,27 @@ public class ProductlineController {
             @RequestParam("keyword") String keyword) {
 
         return productlineService.searchProductlines(keyword);
+    }
+
+
+    @GetMapping("/{productLine}/products")
+    public ResponseEntity<PagedModel<ProductDTO>> getProductsByProductline(
+            @PathVariable("productLine") String productLine,
+            @RequestParam(name = "page", defaultValue = "0") int page) {
+
+        // Verify that the product line exists.
+        productlineService.getProductlineById(productLine);
+
+        Page<ProductDTO> products =
+                productService.getAllProducts(
+                        page,
+                        "",
+                        productLine
+                );
+
+        return ResponseEntity.ok(
+                new PagedModel<>(products)
+        );
     }
 
 }
