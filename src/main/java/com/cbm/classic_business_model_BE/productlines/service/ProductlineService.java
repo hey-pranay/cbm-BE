@@ -1,7 +1,10 @@
 package com.cbm.classic_business_model_BE.productlines.service;
 
+import com.cbm.classic_business_model_BE.product.entity.Product;
+import com.cbm.classic_business_model_BE.product.repository.ProductRepository;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLinePageResponse;
+import com.cbm.classic_business_model_BE.productlines.dto.ProductLineStatisticsDTO;
 import com.cbm.classic_business_model_BE.productlines.entity.Productline;
 import com.cbm.classic_business_model_BE.productlines.repository.ProductlineRepository;
 import org.springframework.data.domain.Page;
@@ -13,15 +16,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
 public class ProductlineService {
 
     private final ProductlineRepository productlineRepository;
+    private final ProductRepository productRepository;
 
-    public ProductlineService(ProductlineRepository productlineRepository) {
+    public ProductlineService(
+            ProductlineRepository productlineRepository,
+            ProductRepository productRepository
+    ) {
         this.productlineRepository = productlineRepository;
+        this.productRepository = productRepository;
     }
 
     // Retrieves all product lines and converts them into DTOs.
@@ -163,6 +173,64 @@ public class ProductlineService {
                 productlinePage.getTotalElements(),
                 productlinePage.getTotalPages(),
                 productlinePage.isLast()
+        );
+    }
+
+
+    public ProductLineStatisticsDTO getProductLineStatistics(String productLine) {
+
+        // Verify that the product line exists.
+        getProductlineById(productLine);
+
+        List<Product> products =
+                productRepository.findByProductLine(productLine);
+
+        long totalProducts = products.size();
+
+        if (totalProducts == 0) {
+            return new ProductLineStatisticsDTO(
+                    0,
+                    0,
+                    BigDecimal.ZERO,
+                    BigDecimal.ZERO,
+                    BigDecimal.ZERO
+            );
+        }
+
+        long totalQuantityInStock = 0;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        BigDecimal highestPrice = null;
+        BigDecimal lowestPrice = null;
+
+        for (Product product : products) {
+
+            totalQuantityInStock += product.getQuantityInStock();
+
+            BigDecimal price = product.getMsrp();
+
+            totalPrice = totalPrice.add(price);
+
+            if (highestPrice == null || price.compareTo(highestPrice) > 0) {
+                highestPrice = price;
+            }
+
+            if (lowestPrice == null || price.compareTo(lowestPrice) < 0) {
+                lowestPrice = price;
+            }
+        }
+
+        BigDecimal averagePrice = totalPrice.divide(
+                BigDecimal.valueOf(totalProducts),
+                2,
+                RoundingMode.HALF_UP
+        );
+
+        return new ProductLineStatisticsDTO(
+                totalProducts,
+                totalQuantityInStock,
+                averagePrice,
+                highestPrice,
+                lowestPrice
         );
     }
 

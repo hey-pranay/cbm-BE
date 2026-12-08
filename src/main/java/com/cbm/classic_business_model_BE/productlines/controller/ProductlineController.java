@@ -3,6 +3,7 @@ package com.cbm.classic_business_model_BE.productlines.controller;
 import com.cbm.classic_business_model_BE.product.dto.ProductDTO;
 import com.cbm.classic_business_model_BE.product.service.ProductService;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
+import com.cbm.classic_business_model_BE.productlines.dto.ProductLineStatisticsDTO;
 import com.cbm.classic_business_model_BE.productlines.service.ProductlineService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -118,6 +119,14 @@ public class ProductlineController {
         return ResponseEntity.ok(
                 new PagedModel<>(products)
         );
+    }
+
+    // Retrieves statistics for a product line.
+    @GetMapping("/{productLine}/statistics")
+    public ProductLineStatisticsDTO getProductLineStatistics(
+            @PathVariable("productLine") String productLine) {
+
+        return productlineService.getProductLineStatistics(productLine);
     }
 
 }
