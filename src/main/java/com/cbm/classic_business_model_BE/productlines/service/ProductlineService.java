@@ -1,8 +1,12 @@
 package com.cbm.classic_business_model_BE.productlines.service;
 
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
+import com.cbm.classic_business_model_BE.productlines.dto.ProductLinePageResponse;
 import com.cbm.classic_business_model_BE.productlines.entity.Productline;
 import com.cbm.classic_business_model_BE.productlines.repository.ProductlineRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.http.HttpStatus;
@@ -124,6 +128,42 @@ public class ProductlineService {
         return productlines.stream()
                 .map(this::convertToDTO)
                 .toList();
+    }
+
+    public ProductLinePageResponse getProductlinesPaginated(int page, int size) {
+
+        if (page < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page number cannot be negative"
+            );
+        }
+
+        if (size <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page size must be greater than zero"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Productline> productlinePage =
+                productlineRepository.findAll(pageable);
+
+        List<ProductLineDTO> content = productlinePage.getContent()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return new ProductLinePageResponse(
+                content,
+                productlinePage.getNumber(),
+                productlinePage.getSize(),
+                productlinePage.getTotalElements(),
+                productlinePage.getTotalPages(),
+                productlinePage.isLast()
+        );
     }
 
     // Converts Productline entity into ProductLineDTO.
