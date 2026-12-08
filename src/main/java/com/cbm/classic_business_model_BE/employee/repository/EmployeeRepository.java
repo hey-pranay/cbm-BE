@@ -29,4 +29,13 @@ public interface EmployeeRepository
             String managerLastName,
             Pageable pageable
     );
+
+//    These methods check duplicate emails during Add and Edit operations
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndEmployeeNumberNot(
+            String email,
+            Integer employeeNumber
+    );
 }
