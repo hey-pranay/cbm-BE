@@ -141,34 +141,45 @@ public class EmployeeService {
 
     // 6.4 Add Employee — POST API
     @Transactional
-    public EmployeeDetailsDto addEmployee(EmployeeRequestDto request) {
+    public EmployeeDetailsDto addEmployee(
+            EmployeeRequestDto request
+    ) {
         validateEmployee(request);
 
-        if (request.employeeNumber() == null || request.employeeNumber() <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid employee number"
-            );
-        }
+        // Lock a common database row before generating ID
+        officeRepository.findFirstByOrderByOfficeCodeAsc()
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "No offices available"
+                        )
+                );
 
-        if (employeeRepository.existsById(request.employeeNumber())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Employee number already exists"
-            );
-        }
+        // Check duplicate email
+        if (employeeRepository.existsByEmailIgnoreCase(
+                request.email().trim())) {
 
-        if (employeeRepository.existsByEmailIgnoreCase(request.email().trim())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Email already exists"
             );
         }
 
+        // Create employee
         Employee employee = new Employee();
-        employee.setEmployeeNumber(request.employeeNumber());
+
+        // Automatically generate primary key
+        employee.setEmployeeNumber(
+                generateEmployeeNumber()
+        );
+
+        // Extension is not required from frontend
+        employee.setExtension("");
+
+        // Set remaining employee information
         setEmployeeData(employee, request);
 
+        // Insert new employee into database
         entityManager.persist(employee);
         entityManager.flush();
 
@@ -263,6 +274,7 @@ public class EmployeeService {
         Employee manager = null;
 
         if (request.reportsTo() != null) {
+
             manager = employeeRepository
                     .findById(request.reportsTo())
                     .orElseThrow(() ->
@@ -276,11 +288,15 @@ public class EmployeeService {
         }
 
         employee.setFirstName(request.firstName().trim());
+
         employee.setLastName(request.lastName().trim());
+
         employee.setEmail(request.email().trim());
-        employee.setExtension(request.extension().trim());
+
         employee.setJobTitle(request.jobTitle().trim());
+
         employee.setOffice(office);
+
         employee.setManager(manager);
     }
 
@@ -309,7 +325,9 @@ public class EmployeeService {
 
     // 7.4 Validate employee data
     private void validateEmployee(EmployeeRequestDto request) {
+
         if (request == null) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Employee details are required"
@@ -317,14 +335,18 @@ public class EmployeeService {
         }
 
         validateField(request.firstName(), "First name", 50);
+
         validateField(request.lastName(), "Last name", 50);
+
         validateField(request.email(), "Email", 100);
-        validateField(request.extension(), "Extension", 10);
+
         validateField(request.jobTitle(), "Job title", 50);
+
         validateField(request.officeCode(), "Office code", 10);
 
         if (!request.email().trim()
                 .matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid email address"
@@ -348,25 +370,45 @@ public class EmployeeService {
     }
 
     // 7.5 Convert Entity to EmployeeDetailsDto
-    private EmployeeDetailsDto convertToDetailsDto(Employee employee) {
+    private EmployeeDetailsDto convertToDetailsDto(
+            Employee employee
+    ) {
         Employee manager = employee.getManager();
 
         return new EmployeeDetailsDto(
+
                 employee.getEmployeeNumber(),
+
                 employee.getFirstName(),
+
                 employee.getLastName(),
+
                 employee.getEmail(),
+
                 employee.getExtension(),
+
                 employee.getJobTitle(),
+
                 employee.getOffice().getOfficeCode(),
+
                 employee.getOffice().getCity(),
+
                 employee.getOffice().getCountry(),
+
                 manager != null
                         ? manager.getEmployeeNumber()
                         : null,
+
                 manager != null
                         ? manager.getFullName()
-                        : "No Reporting Manager"
+                        : null
         );
+    }
+    private Integer generateEmployeeNumber() {
+
+        return employeeRepository
+                .findFirstByOrderByEmployeeNumberDesc()
+                .map(employee -> employee.getEmployeeNumber() + 1)
+                .orElse(1001);
     }
 }
