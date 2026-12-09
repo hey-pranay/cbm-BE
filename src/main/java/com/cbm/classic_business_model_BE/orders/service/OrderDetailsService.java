@@ -23,17 +23,18 @@ public class OrderDetailsService {
         this.orderDetailsRepository = orderDetailsRepository;
     }
 
-    public Page<OrderDetails> getAllOrderDetails(int page) {
+    public Page<OrderDetails> getAllOrderDetails(int page, int size) {
         if (page < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Page number cannot be negative"
             );
         }
+        int safeSize = (size <= 0) ? 10 : Math.min(size, 200);
 
         Pageable pageable = PageRequest.of(
                 page,
-                10,
+                safeSize,
                 Sort.by("id.orderNumber").ascending()
                         .and(Sort.by("id.productCode").ascending())
         );

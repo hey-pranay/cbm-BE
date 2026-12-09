@@ -16,19 +16,19 @@ public class OrderMatrixController {
         this.orderMatrixService = orderMatrixService;
     }
 
-    // Input one orderNumber -> paged orders x orderdetails rows
     @GetMapping("/by-order/{orderNumber}")
     public ResponseEntity<Page<OrderMatrixRow>> getByOrderNumber(
             @PathVariable int orderNumber,
-            @RequestParam(name = "page", defaultValue = "0") int page) {
-        return ResponseEntity.ok(orderMatrixService.getMatrixByOrderNumber(orderNumber, page));
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderMatrixService.getMatrixByOrderNumber(orderNumber, page, size));
     }
 
-    // Input one productCode -> paged orders x orderdetails rows
     @GetMapping("/by-product/{productCode}")
     public ResponseEntity<Page<OrderMatrixRow>> getByProductCode(
             @PathVariable String productCode,
-            @RequestParam(name = "page", defaultValue = "0") int page) {
-        return ResponseEntity.ok(orderMatrixService.getMatrixByProductCode(productCode, page));
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderMatrixService.getMatrixByProductCode(productCode, page, size));
     }
 }
