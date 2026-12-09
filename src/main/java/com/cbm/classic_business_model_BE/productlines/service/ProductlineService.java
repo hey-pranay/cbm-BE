@@ -234,6 +234,91 @@ public class ProductlineService {
         );
     }
 
+
+    public ProductLinePageResponse getProductlines(
+            int page,
+            int size,
+            String sortBy,
+            String direction,
+            String keyword
+    ) {
+
+        // Validate page number.
+        if (page < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page number cannot be negative"
+            );
+        }
+
+        // Validate page size.
+        if (size != 5 && size != 10 && size != 20 && size != 50) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page size must be 5, 10, 20 or 50"
+            );
+        }
+
+        // Validate sorting field.
+        if (!"productLine".equals(sortBy)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting field: " + sortBy
+            );
+        }
+
+        // Validate sorting direction.
+        if (!"asc".equalsIgnoreCase(direction)
+                && !"desc".equalsIgnoreCase(direction)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting direction: " + direction
+            );
+        }
+
+        // Create sorting configuration.
+        Sort sort;
+
+        if ("desc".equalsIgnoreCase(direction)) {
+            sort = Sort.by(Direction.DESC, sortBy);
+        } else {
+            sort = Sort.by(Direction.ASC, sortBy);
+        }
+
+        // Create pagination configuration.
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        // Retrieve records from the database.
+        Page<Productline> productlinePage;
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            productlinePage = productlineRepository.findAll(pageable);
+        } else {
+            productlinePage =
+                    productlineRepository.findByProductLineContainingIgnoreCase(
+                            keyword.trim(),
+                            pageable
+                    );
+        }
+
+        // Convert entities into DTOs.
+        List<ProductLineDTO> content = productlinePage.getContent()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        // Prepare pagination response.
+        return new ProductLinePageResponse(
+                content,
+                productlinePage.getNumber(),
+                productlinePage.getSize(),
+                productlinePage.getTotalElements(),
+                productlinePage.getTotalPages(),
+                productlinePage.isLast()
+        );
+    }
+
     // Converts Productline entity into ProductLineDTO.
     private ProductLineDTO convertToDTO(Productline productline) {
 

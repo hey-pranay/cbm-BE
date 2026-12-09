@@ -3,6 +3,7 @@ package com.cbm.classic_business_model_BE.productlines.controller;
 import com.cbm.classic_business_model_BE.product.dto.ProductDTO;
 import com.cbm.classic_business_model_BE.product.service.ProductService;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineDTO;
+import com.cbm.classic_business_model_BE.productlines.dto.ProductLinePageResponse;
 import com.cbm.classic_business_model_BE.productlines.dto.ProductLineStatisticsDTO;
 import com.cbm.classic_business_model_BE.productlines.service.ProductlineService;
 import jakarta.validation.Valid;
@@ -30,43 +31,62 @@ public class ProductlineController {
     }
 
     // Retrieves all product lines.
+//    @GetMapping
+//    public Object getAllProductlines(
+//            @RequestParam(required = false) Integer page,
+//            @RequestParam(required = false) Integer size,
+//            @RequestParam(required = false) String sortBy,
+//            @RequestParam(required = false) String direction) {
+//
+//        // If pagination is requested.
+//        if (page != null || size != null) {
+//
+//            if (page == null) {
+//                page = 0;
+//            }
+//
+//            if (size == null) {
+//                size = 5;
+//            }
+//
+//            return productlineService.getProductlinesPaginated(page, size);
+//        }
+//
+//        // If sorting is requested.
+//        if (sortBy != null || direction != null) {
+//
+//            if (sortBy == null) {
+//                sortBy = "productLine";
+//            }
+//
+//            if (direction == null) {
+//                direction = "asc";
+//            }
+//
+//            return productlineService.getAllProductlinesSorted(sortBy, direction);
+//        }
+//
+//        // Default: retrieve all product lines.
+//        return productlineService.getAllProductlines();
+//    }
+
+
     @GetMapping
-    public Object getAllProductlines(
-            @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size,
-            @RequestParam(required = false) String sortBy,
-            @RequestParam(required = false) String direction) {
+    public ProductLinePageResponse getAllProductlines(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "productLine") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String keyword
+    ) {
 
-        // If pagination is requested.
-        if (page != null || size != null) {
-
-            if (page == null) {
-                page = 0;
-            }
-
-            if (size == null) {
-                size = 5;
-            }
-
-            return productlineService.getProductlinesPaginated(page, size);
-        }
-
-        // If sorting is requested.
-        if (sortBy != null || direction != null) {
-
-            if (sortBy == null) {
-                sortBy = "productLine";
-            }
-
-            if (direction == null) {
-                direction = "asc";
-            }
-
-            return productlineService.getAllProductlinesSorted(sortBy, direction);
-        }
-
-        // Default: retrieve all product lines.
-        return productlineService.getAllProductlines();
+        return productlineService.getProductlines(
+                page,
+                size,
+                sortBy,
+                direction,
+                keyword
+        );
     }
 
     // Retrieves a product line by ID.
