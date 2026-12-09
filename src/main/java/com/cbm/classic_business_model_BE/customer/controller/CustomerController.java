@@ -19,14 +19,79 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-    // Get all customers
-    // Get customers with pagination
+
+
     @GetMapping
     public Page<Customer> getAllCustomers(
-            @RequestParam(name = "page", defaultValue = "0") int page) {
+            @RequestParam(name = "page", defaultValue = "0")
+            int page) {
 
         return customerService.getAllCustomers(page);
     }
 
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Customer> getCustomerById(
+            @PathVariable("id") Integer id) {
+
+        return customerService.getCustomerById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() ->
+                        ResponseEntity.notFound().build());
+    }
+
+
+
+    @GetMapping("/search")
+    public List<Customer> searchCustomers(
+            @RequestParam("name") String name) {
+
+        return customerService.searchCustomers(name);
+    }
+
+
+
+    @GetMapping("/country/{country}")
+    public List<Customer> getCustomersByCountry(
+            @PathVariable("country") String country) {
+
+        return customerService.getCustomersByCountry(country);
+    }
+
+
+
+    @GetMapping("/city/{city}")
+    public List<Customer> getCustomersByCity(
+            @PathVariable("city") String city) {
+
+        return customerService.getCustomersByCity(city);
+    }
+
+
+
+    @PostMapping
+    public ResponseEntity<Customer> createCustomer(
+            @RequestBody Customer customer) {
+
+        Customer savedCustomer =
+                customerService.createCustomer(customer);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(savedCustomer);
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Customer> updateCustomer(
+            @PathVariable("id") Integer id,
+            @RequestBody Customer customer) {
+
+        Customer updatedCustomer =
+                customerService.updateCustomer(id, customer);
+
+        return ResponseEntity.ok(updatedCustomer);
+    }
 
 }
