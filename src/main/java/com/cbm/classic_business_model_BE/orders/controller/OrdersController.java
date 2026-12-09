@@ -19,15 +19,14 @@ public class OrdersController {
         this.orderService = orderService;
     }
 
-    // GET orders with pagination
     @GetMapping
     public ResponseEntity<Page<Orders>> getAllOrders(
-            @RequestParam(name = "page", defaultValue = "0") int page) {
-        Page<Orders> orders = orderService.getAllOrders(page);
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        Page<Orders> orders = orderService.getAllOrders(page, size);
         return ResponseEntity.ok(orders);
     }
 
-    // GET single order by orderNumber
     @GetMapping("/{orderNumber}")
     public ResponseEntity<Orders> getOrderById(@PathVariable int orderNumber) {
         return orderService.getOrderById(orderNumber)
@@ -35,7 +34,6 @@ public class OrdersController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // GET search all matching orders
     @GetMapping("/search")
     public ResponseEntity<List<Orders>> searchOrders(
             @RequestParam(name = "q", required = false) String query,
@@ -45,14 +43,12 @@ public class OrdersController {
         return ResponseEntity.ok(orderService.searchOrders(query, orderNumber, customerNumber, status));
     }
 
-    // POST create a new order
     @PostMapping
     public ResponseEntity<Orders> createOrder(@RequestBody Orders order) {
         Orders created = orderService.createOrder(order);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    // PUT update an existing order
     @PutMapping("/{orderNumber}")
     public ResponseEntity<Orders> updateOrder(
             @PathVariable int orderNumber,

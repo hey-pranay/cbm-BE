@@ -181,5 +181,15 @@ public class Orders {
         this.customerNumber = customerNumber;
 
     }
+    @Transient
+    private String customerName;
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
 
 }
