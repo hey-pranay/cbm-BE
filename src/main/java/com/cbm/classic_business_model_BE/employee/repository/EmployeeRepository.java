@@ -1,5 +1,6 @@
 package com.cbm.classic_business_model_BE.employee.repository;
 
+import java.util.Optional;
 import com.cbm.classic_business_model_BE.employee.entity.Employee;
 
 import org.springframework.data.domain.Page;
@@ -38,4 +39,6 @@ public interface EmployeeRepository
             String email,
             Integer employeeNumber
     );
+
+    Optional<Employee> findFirstByOrderByEmployeeNumberDesc();
 }
