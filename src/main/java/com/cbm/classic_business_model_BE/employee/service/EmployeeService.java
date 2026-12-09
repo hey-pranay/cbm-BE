@@ -374,26 +374,20 @@ public class EmployeeService {
             Employee employee
     ) {
         Employee manager = employee.getManager();
+        Office office = employee.getOffice();
 
         return new EmployeeDetailsDto(
 
                 employee.getEmployeeNumber(),
-
                 employee.getFirstName(),
-
                 employee.getLastName(),
-
                 employee.getEmail(),
-
                 employee.getExtension(),
-
                 employee.getJobTitle(),
 
-                employee.getOffice().getOfficeCode(),
-
-                employee.getOffice().getCity(),
-
-                employee.getOffice().getCountry(),
+                office.getOfficeCode(),
+                office.getCity(),
+                office.getCountry(),
 
                 manager != null
                         ? manager.getEmployeeNumber()
@@ -401,7 +395,15 @@ public class EmployeeService {
 
                 manager != null
                         ? manager.getFullName()
-                        : null
+                        : null,
+
+                // Additional office details
+                office.getPhone(),
+                office.getAddressLine1(),
+                office.getAddressLine2(),
+                office.getState(),
+                office.getPostalCode(),
+                office.getTerritory()
         );
     }
     private Integer generateEmployeeNumber() {
