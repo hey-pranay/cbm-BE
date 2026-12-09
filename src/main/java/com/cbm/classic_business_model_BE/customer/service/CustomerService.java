@@ -1,6 +1,7 @@
 package com.cbm.classic_business_model_BE.customer.service;
 
 import com.cbm.classic_business_model_BE.customer.entity.Customer;
+import com.cbm.classic_business_model_BE.customer.dto.SalesRepresentativeDto;
 import com.cbm.classic_business_model_BE.customer.repository.CustomerRepository;
 import com.cbm.classic_business_model_BE.employee.repository.EmployeeRepository;
 
@@ -8,13 +9,17 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceException;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -27,16 +32,33 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final EmployeeRepository employeeRepository;
+    private final TransactionTemplate createTransaction;
+    private static final int MAX_CREATE_ATTEMPTS = 5;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     public CustomerService(
             CustomerRepository customerRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            PlatformTransactionManager transactionManager) {
 
         this.customerRepository = customerRepository;
         this.employeeRepository = employeeRepository;
+        this.createTransaction = new TransactionTemplate(transactionManager);
+        this.createTransaction.setPropagationBehavior(
+                TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SalesRepresentativeDto> getSalesRepresentatives() {
+        return employeeRepository.findAll(
+                        Sort.by("firstName", "lastName", "employeeNumber"))
+                .stream()
+                .map(employee -> new SalesRepresentativeDto(
+                        employee.getEmployeeNumber(),
+                        employee.getFirstName() + " " + employee.getLastName()))
+                .toList();
     }
 
     public Page<Customer> getAllCustomers(int page) {
@@ -81,7 +103,7 @@ public class CustomerService {
         }
 
         return customerRepository
-                .findByCountryIgnoreCase(country.trim());
+                .findByCountryContainingIgnoreCase(country.trim());
     }
 
     public List<Customer> getCustomersByCity(String city) {
@@ -93,49 +115,63 @@ public class CustomerService {
         }
 
         return customerRepository
-                .findByCityIgnoreCase(city.trim());
+                .findByCityContainingIgnoreCase(city.trim());
     }
 
-    @Transactional
     public Customer createCustomer(Customer customer) {
 
-        validateCustomer(customer);
-
-        if (customerRepository.existsById(
-                customer.getCustomerNumber())) {
-
+        if (customer == null) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Customer number already exists");
+                    HttpStatus.BAD_REQUEST,
+                    "Customer details are required");
         }
 
-        try {
+        for (int attempt = 1; attempt <= MAX_CREATE_ATTEMPTS; attempt++) {
+            try {
+                return createTransaction.execute(status -> {
+                    int highestNumber = customerRepository
+                            .findFirstByOrderByCustomerNumberDesc()
+                            .map(Customer::getCustomerNumber)
+                            .orElse(0);
 
-            entityManager.persist(customer);
-            entityManager.flush();
+                    if (highestNumber == Integer.MAX_VALUE) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "No further customer numbers are available");
+                    }
 
-            return customer;
+                    Customer newCustomer = new Customer();
+                    BeanUtils.copyProperties(customer, newCustomer, "customerNumber");
+                    newCustomer.setCustomerNumber(Math.max(0, highestNumber) + 1);
 
-        } catch (PersistenceException ex) {
+                    validateCustomer(newCustomer);
+                    entityManager.persist(newCustomer);
+                    entityManager.flush();
+                    return newCustomer;
+                });
+            } catch (RuntimeException ex) {
+                if (hasMySqlErrorCode(ex, 1062)) {
+                    if (attempt == MAX_CREATE_ATTEMPTS) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Unable to allocate a customer number. Please retry.", ex);
+                    }
+                    continue;
+                }
 
-            if (hasMySqlErrorCode(ex, 1062)) {
+                if (hasMySqlErrorCode(ex, 1452)) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Invalid sales representative number", ex);
+                }
 
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Customer number already exists",
-                        ex);
+                throw ex;
             }
-
-            if (hasMySqlErrorCode(ex, 1452)) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid sales representative number",
-                        ex);
-            }
-
-            throw ex;
         }
+
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Unable to allocate a customer number. Please retry.");
     }
 
     @Transactional
@@ -462,7 +498,7 @@ public class CustomerService {
     private void validatePersonName(
             String value, String fieldName) {
 
-        if (!value.matches("[\\p{L}\\p{M} .'’\\-]+")
+        if (!value.matches("[\\p{L}\\p{M} .'\u2019\\-]+")
                 || !value.codePoints()
                 .anyMatch(Character::isLetter)) {
 
@@ -494,7 +530,7 @@ public class CustomerService {
     private void validateLocation(
             String value, String fieldName) {
 
-        if (!value.matches("[\\p{L}\\p{M}\\p{N} .'’(),\\-/]+")
+        if (!value.matches("[\\p{L}\\p{M}\\p{N} .'\u2019(),\\-/]+")
                 || !value.codePoints()
                 .anyMatch(Character::isLetter)) {
 

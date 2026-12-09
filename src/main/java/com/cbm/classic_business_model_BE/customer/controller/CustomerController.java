@@ -1,6 +1,7 @@
 package com.cbm.classic_business_model_BE.customer.controller;
 
 import com.cbm.classic_business_model_BE.customer.entity.Customer;
+import com.cbm.classic_business_model_BE.customer.dto.SalesRepresentativeDto;
 import com.cbm.classic_business_model_BE.customer.service.CustomerService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,11 @@ public class CustomerController {
     }
 
 
+
+    @GetMapping("/representatives")
+    public List<SalesRepresentativeDto> getSalesRepresentatives() {
+        return customerService.getSalesRepresentatives();
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<Customer> getCustomerById(
